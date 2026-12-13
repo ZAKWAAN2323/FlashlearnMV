@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#4f46e5" />
+    <meta name="description" content="Create flashcards, study at your pace, and keep your learning progress." />
+    <link rel="icon" href="data:," />
+    <title>FlashlearnMV — Study smarter</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="FlashlearnMV home">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span>
+          <strong>FlashlearnMV</strong>
+          <small>Make learning stick</small>
+        </span>
+      </a>
+      <div class="account">
+        <span id="accountStatus" class="account-status">Guest study mode</span>
+        <button id="signInButton" class="button button-google" type="button">Continue with Google</button>
+        <button id="signOutButton" class="button button-quiet" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="intro">
+        <div>
+          <p class="eyebrow">YOUR STUDY SPACE</p>
+          <h1>Small study sessions.<br /><span>Big progress.</span></h1>
+          <p class="intro-copy">Create your own flashcards, practise the tricky ones, and pick up where you left off.</p>
+        </div>
+        <div class="intro-note">
+          <span aria-hidden="true">✦</span>
+          <p>Free to use. Sign in with Google to keep your cards and progress across devices.</p>
+        </div>
+      </section>
+
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <div id="firebaseSetup" class="setup-notice" hidden>
+        Google sign-in is not connected yet. Follow the Firebase setup in the README; you can still study in this browser as a guest.
+      </div>
+
+      <nav class="tabs" aria-label="Study sections">
+        <button class="tab is-active" type="button" data-view="study">Study</button>
+        <button class="tab" type="button" data-view="create">Create cards</button>
+        <button class="tab" type="button" data-view="quiz">Quick quiz</button>
+      </nav>
+
+      <section class="toolbar" aria-label="Deck controls">
+        <div>
+          <label for="subjectFilter">Subject</label>
+          <select id="subjectFilter"></select>
+        </div>
+        <button id="addSubjectButton" class="text-button" type="button">+ Add subject</button>
+        <label class="check-label"><input id="missedOnly" type="checkbox" /> Practise missed cards only</label>
+        <div class="toolbar-actions">
+          <button id="exportButton" class="text-button" type="button">Export backup</button>
+          <label class="text-button file-button" for="importFile">Import backup</label>
+          <input id="importFile" type="file" accept="application/json,.json" hidden />
+        </div>
+      </section>
+
+      <section id="studyView" class="view">
+        <div class="study-layout">
+          <div class="study-main">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">STUDY SESSION</p>
+                <h2>Ready when you are</h2>
+              </div>
+              <span id="cardCounter" class="counter">0 cards</span>
+            </div>
+            <article id="flashcard" class="flashcard">
+              <div class="card-topline">
+                <span id="cardSubject" class="subject-label">All subjects</span>
+                <span class="flip-hint">Click the card to reveal the answer</span>
+              </div>
+              <button id="flipButton" class="card-content" type="button" aria-label="Reveal answer">
+                <span id="cardSide" class="card-side">QUESTION</span>
+                <span id="cardText" class="card-text">Your first card is waiting.</span>
+              </button>
+              <div class="card-bottomline">
+                <button id="editCardButton" class="text-button" type="button">Edit card</button>
+                <button id="deleteCardButton" class="text-button danger-text" type="button">Delete</button>
+              </div>
+            </article>
+            <div class="study-actions">
+              <button id="previousButton" class="button button-secondary" type="button">← Previous</button>
+              <button id="missedButton" class="button button-warm" type="button">Needs practice</button>
+              <button id="knownButton" class="button button-primary" type="button">Got it</button>
+              <button id="nextButton" class="button button-secondary" type="button">Next →</button>
+            </div>
+          </div>
+          <aside class="progress-card">
+            <p class="eyebrow">YOUR PROGRESS</p>
+            <div class="stat"><strong id="totalCount">0</strong><span>cards in this subject</span></div>
+            <div class="stat"><strong id="missedCount">0</strong><span>marked for practice</span></div>
+            <p class="progress-copy">Your progress is saved in this browser as a guest, or to your account when you sign in.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="createView" class="view" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BUILD YOUR DECK</p>
+            <h2>Create flashcards</h2>
+          </div>
+        </div>
+        <div class="create-grid">
+          <form id="cardForm" class="panel form-panel">
+            <h3>Add one card</h3>
+            <label for="newSubject">Subject</label>
+            <select id="newSubject"></select>
+            <label for="frontInput">Question or term</label>
+            <textarea id="frontInput" rows="3" maxlength="1000" required placeholder="e.g. What is the powerhouse of the cell?"></textarea>
+            <label for="backInput">Answer or definition</label>
+            <textarea id="backInput" rows="3" maxlength="1000" required placeholder="e.g. Mitochondria"></textarea>
+            <button class="button button-primary" type="submit">Add flashcard</button>
+          </form>
+          <form id="notesForm" class="panel form-panel">
+            <h3>Add cards from notes</h3>
+            <p class="muted">Put one question and answer on each line, separated by a colon.</p>
+            <label for="notesInput">Your notes</label>
+            <textarea id="notesInput" rows="9" placeholder="Capital of Maldives : Malé&#10;How many pillars of Islam? : Five"></textarea>
+            <label for="notesSubject">Subject</label>
+            <select id="notesSubject"></select>
+            <button class="button button-primary" type="submit">Create cards from notes</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="quizView" class="view" hidden>
+        <div class="quiz-panel panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">QUICK QUIZ</p>
+              <h2>Check what you remember</h2>
+            </div>
+            <span class="counter">Score: <strong id="quizScore">0</strong></span>
+          </div>
+          <p id="quizQuestion" class="quiz-question">Add a few cards to start a quiz.</p>
+          <div id="quizOptions" class="quiz-options"></div>
+          <p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p>
+          <button id="nextQuestionButton" class="button button-secondary" type="button">Next question</button>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <span>FlashlearnMV</span>
+        <span>Study at your own pace.</span>
+      </footer>
+    </main>
+
+    <dialog id="editDialog" class="edit-dialog">
+      <form id="editForm" method="dialog" class="form-panel">
+        <div class="dialog-heading">
+          <h2>Edit flashcard</h2>
+          <button id="closeEditButton" class="icon-button" type="button" aria-label="Close">×</button>
+        </div>
+        <label for="editFront">Question or term</label>
+        <textarea id="editFront" rows="3" maxlength="1000" required></textarea>
+        <label for="editBack">Answer or definition</label>
+        <textarea id="editBack" rows="3" maxlength="1000" required></textarea>
+        <button class="button button-primary" type="submit">Save changes</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
